@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhoenixFit — AI Fitness Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090E;
+  --surface: #0D1117;
+  --card: #131B27;
+  --card-hover: #1A2535;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.18);
+  --accent: #F97316;
+  --accent-dim: rgba(249,115,22,0.12);
+  --accent-light: #FB923C;
+  --text: #F1F5F9;
+  --text-2: #94A3B8;
+  --text-muted: #475569;
+  --red: #EF4444;
+  --green: #22C55E;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(7,9,14,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.nav-logo span{color:var(--accent)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+/* HERO */
+#screen-hero{padding-top:60px}
+.hero{padding:80px 24px 60px;text-align:center;max-width:700px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-dim);border:1px solid rgba(249,115,22,.25);color:var(--accent-light);font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:100px;margin-bottom:24px;letter-spacing:.04em;text-transform:uppercase}
+.hero-title{font-size:clamp(2.4rem,6vw,3.8rem);font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-bottom:20px}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-size:1.05rem;color:var(--text-2);margin-bottom:36px;max-width:520px;margin-left:auto;margin-right:auto}
+.hero-stats{display:flex;justify-content:center;gap:40px;margin-bottom:40px;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat-n{font-size:1.8rem;font-weight:800;color:var(--accent);line-height:1}
+.hero-stat-l{font-size:.78rem;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.hero-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:860px;margin:0 auto 48px;padding:0 24px}
+.hero-feature{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:left}
+.hero-feature-icon{font-size:1.4rem;margin-bottom:10px}
+.hero-feature-title{font-weight:700;font-size:.92rem;margin-bottom:4px}
+.hero-feature-desc{font-size:.82rem;color:var(--text-2)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;border:none;cursor:pointer;transition:all .18s;border-radius:var(--radius-sm);text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff;padding:12px 28px;font-size:.95rem}
+.btn-primary:hover{background:#EA6A10;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text-2);padding:12px 20px;font-size:.9rem;border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border-strong);color:var(--text)}
+.btn-sm{padding:8px 16px;font-size:.82rem}
+.btn-lg{padding:16px 36px;font-size:1.05rem;border-radius:var(--radius)}
+.btn-outline{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:12px 28px;font-size:.95rem}
+.btn-outline:hover{background:var(--accent-dim)}
+/* FORM */
+#screen-form{padding-top:60px;padding-bottom:60px}
+.form-wrap{max-width:560px;margin:0 auto;padding:32px 24px}
+.form-progress{margin-bottom:32px}
+.progress-bar{height:4px;background:var(--card);border-radius:100px;margin-bottom:16px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:100px;transition:width .4s ease}
+.progress-steps{display:flex;justify-content:space-between}
+.progress-step{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.progress-step.active{color:var(--accent)}
+.progress-step.done{color:var(--green)}
+.form-step{display:none}
+.form-step.active{display:block}
+.form-step-title{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.form-step-sub{color:var(--text-2);font-size:.9rem;margin-bottom:28px}
+.field-group{margin-bottom:20px}
+.field-label{display:block;font-size:.8rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.field-input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:.95rem;padding:12px 14px;transition:border-color .15s}
+.field-input:focus{outline:none;border-color:var(--accent)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field-error{display:none;font-size:.78rem;color:var(--red);margin-top:6px}
+.field-error.show{display:block}
+.select-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.select-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .15s;text-align:center}
+.select-card:hover{border-color:var(--border-strong);background:var(--card-hover)}
+.select-card.selected{border-color:var(--accent);background:var(--accent-dim)}
+.select-card-icon{font-size:1.4rem;margin-bottom:6px}
+.select-card-label{font-weight:700;font-size:.88rem}
+.level-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.level-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .15s}
+.level-card:hover{border-color:var(--border-strong);background:var(--card-hover)}
+.level-card.selected{border-color:var(--accent);background:var(--accent-dim)}
+.level-card-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.level-icon{font-size:1.4rem}
+.level-name{font-weight:700;font-size:.95rem}
+.level-badge{font-size:.7rem;font-weight:700;color:var(--accent);background:var(--accent-dim);padding:2px 8px;border-radius:100px;margin-left:auto}
+.level-desc{font-size:.8rem;color:var(--text-2);line-height:1.5}
+.level-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.level-tag{background:rgba(255,255,255,.06);border-radius:4px;font-size:.7rem;padding:2px 8px;color:var(--text-2)}
+.form-nav{display:flex;gap:12px;margin-top:32px;justify-content:space-between;align-items:center}
+/* REVIEW */
+.review-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.review-section-header{padding:14px 18px;background:rgba(249,115,22,.06);border-bottom:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.review-rows{padding:4px 0}
+.review-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.04)}
+.review-row:last-child{border-bottom:none}
+.review-key{font-size:.85rem;color:var(--text-2);flex-shrink:0;margin-right:12px}
+.review-val{font-size:.85rem;font-weight:600;color:var(--text);text-align:right}
+.review-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:75%}
+.review-tag{background:var(--accent-dim);border:1px solid rgba(249,115,22,.2);color:var(--accent-light);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:100px}
+/* GENERATING */
+#screen-generating{display:flex;align-items:center;justify-content:center;padding:60px 24px}
+.gen-wrap{text-align:center;max-width:480px;width:100%}
+.gen-logo{font-size:3rem;margin-bottom:20px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:.8}}
+.gen-title{font-size:1.6rem;font-weight:800;margin-bottom:8px}
+.gen-sub{color:var(--text-2);font-size:.9rem;margin-bottom:32px}
+.gen-progress{height:6px;background:var(--card);border-radius:100px;margin-bottom:20px;overflow:hidden}
+.gen-bar{height:100%;background:linear-gradient(90deg,var(--accent),#FDBA74);border-radius:100px;width:0;transition:width .5s ease}
+.gen-steps{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.gen-step-item{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.85rem;color:var(--text-muted)}
+.gen-step-item:last-child{border-bottom:none}
+.gen-step-item.done{color:var(--text)}
+.gen-step-item.active{color:var(--accent)}
+.gen-step-dot{width:8px;height:8px;border-radius:50%;background:var(--border-strong);flex-shrink:0}
+.gen-step-item.done .gen-step-dot{background:var(--green)}
+.gen-step-item.active .gen-step-dot{background:var(--accent);animation:pulse 1s infinite}
+/* PLAN */
+#screen-plan{padding-top:60px;padding-bottom:80px}
+.plan-header{background:linear-gradient(135deg,rgba(249,115,22,.12) 0%,rgba(249,115,22,.03) 100%);border-bottom:1px solid rgba(249,115,22,.15);padding:40px 24px 32px}
+.plan-header-inner{max-width:900px;margin:0 auto}
+.plan-title{font-size:1.8rem;font-weight:900;letter-spacing:-.02em;margin-bottom:12px}
+.plan-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.plan-badge{background:var(--card);border:1px solid var(--border);border-radius:100px;font-size:.75rem;font-weight:700;padding:4px 14px;color:var(--text-2)}
+.plan-badge.accent{background:var(--accent-dim);border-color:rgba(249,115,22,.25);color:var(--accent-light)}
+.plan-badge.warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.2);color:#FCD34D}
+.plan-content{max-width:900px;margin:0 auto;padding:32px 24px}
+.container--wide{max-width:900px;margin:0 auto}
+.day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.day-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.day-card-header{padding:18px 20px;background:rgba(249,115,22,.07);border-bottom:1px solid rgba(249,115,22,.12);display:flex;align-items:center;justify-content:space-between}
+.day-label{font-weight:800;font-size:.95rem;letter-spacing:-.01em}
+.day-sub{font-size:.72rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.day-count{font-size:.72rem;font-weight:700;color:var(--accent);background:var(--accent-dim);padding:2px 8px;border-radius:100px}
+.ex-list{padding:12px}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:8px;transition:border-color .15s}
+.ex-card:last-child{margin-bottom:0}
+.ex-card:hover{border-color:var(--border-strong)}
+.ex-card.modified{border-left:3px solid var(--accent)}
+.ex-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.ex-num{font-size:.7rem;font-weight:700;color:var(--text-muted);background:var(--card);padding:2px 7px;border-radius:4px;flex-shrink:0;margin-top:2px}
+.ex-name{font-weight:700;font-size:.9rem;line-height:1.3;flex:1}
+.ex-modified-tag{font-size:.65rem;font-weight:800;color:var(--accent);background:var(--accent-dim);padding:2px 7px;border-radius:100px;flex-shrink:0}
+.ex-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ex-meta-chip{background:var(--card);border-radius:4px;font-size:.72rem;font-weight:600;padding:2px 8px;color:var(--text-2)}
+.ex-meta-chip.load{color:var(--accent-light)}
+.ex-cue{font-size:.78rem;color:var(--text-muted);font-style:italic;line-height:1.4;padding:8px 10px;background:rgba(255,255,255,.02);border-radius:6px;border-left:2px solid rgba(249,115,22,.2)}
+.ex-video-link{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;color:var(--accent);margin-top:8px;text-decoration:none;background:var(--accent-dim);padding:4px 10px;border-radius:100px;transition:background .15s}
+.ex-video-link:hover{background:rgba(249,115,22,.2)}
+/* PLAN ACTIONS */
+.plan-actions{background:var(--surface);border-top:1px solid var(--border);padding:24px;border-radius:var(--radius-lg);border:1px solid var(--border)}
+.plan-actions-title{font-size:1rem;font-weight:700;margin-bottom:16px}
+.plan-action-btns{display:flex;flex-wrap:wrap;gap:10px}
+/* CONFIRMED */
+#screen-confirmed{padding-top:60px;padding-bottom:60px}
+.confirmed-wrap{max-width:600px;margin:0 auto;padding:40px 24px;text-align:center}
+.confirmed-icon{font-size:4rem;margin-bottom:20px}
+.confirmed-title{font-size:2rem;font-weight:900;letter-spacing:-.02em;margin-bottom:10px}
+.confirmed-sub{color:var(--text-2);margin-bottom:32px;font-size:.95rem}
+.confirmed-details{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;text-align:left;margin-bottom:24px}
+.confirmed-detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.88rem}
+.confirmed-detail-row:last-child{border-bottom:none}
+.confirmed-detail-key{color:var(--text-2)}
+.confirmed-detail-val{font-weight:600}
+/* CHECKIN */
+#screen-checkin,#screen-checkin-result{padding-top:60px}
+.checkin-wrap{max-width:560px;margin:0 auto;padding:40px 24px}
+.checkin-title{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.checkin-sub{color:var(--text-2);margin-bottom:28px;font-size:.9rem}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}
+.mood-btn{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px 8px;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit}
+.mood-btn:hover{border-color:var(--border-strong)}
+.mood-btn.selected{border-color:var(--accent);background:var(--accent-dim)}
+.mood-emoji{font-size:1.5rem;display:block;margin-bottom:4px}
+.mood-label{font-size:.7rem;font-weight:600;color:var(--text-2)}
+.perf-section{margin-bottom:24px}
+.perf-label{font-size:.85rem;font-weight:700;margin-bottom:12px;color:var(--text-2)}
+.perf-scale{display:flex;gap:6px}
+.perf-btn{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 4px;font-size:.8rem;font-weight:700;color:var(--text-2);cursor:pointer;font-family:inherit;transition:all .15s;text-align:center}
+.perf-btn:hover{border-color:var(--border-strong)}
+.perf-btn.selected{border-color:var(--accent);background:var(--accent-dim);color:var(--accent-light)}
+.checkin-result-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px}
+.result-insight{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.result-insight:last-child{border-bottom:none}
+.result-insight-icon{font-size:1.2rem;flex-shrink:0;margin-top:2px}
+.result-insight-text{font-size:.88rem;line-height:1.5}
+.result-insight-text strong{color:var(--accent);font-weight:700}
+/* INJURY ACCORDION */
+.injury-group{border:1.5px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.injury-group-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;background:var(--card);transition:background .15s;user-select:none}
+.injury-group-header:hover{background:var(--card-hover)}
+.injury-group-header.has-selected{border-left:3px solid var(--accent)}
+.ig-icon{font-size:1.1rem}
+.ig-label{flex:1;font-weight:700;font-size:.95rem}
+.ig-sub{font-size:.78rem;color:var(--text-muted)}
+.ig-count{font-size:.78rem;font-weight:700;color:var(--accent);background:var(--accent-dim);padding:2px 8px;border-radius:100px;display:none}
+.ig-count.show{display:inline}
+.ig-chevron{color:var(--text-muted);font-size:.8rem;transition:transform .2s}
+.injury-group-header.open .ig-chevron{transform:rotate(180deg)}
+.injury-group-body{background:var(--surface);border-top:1px solid var(--border);display:none;padding:8px 0}
+.injury-group-body.open{display:block}
+.injury-cb-label{display:flex;align-items:center;gap:12px;padding:10px 18px;cursor:pointer;transition:background .15s}
+.injury-cb-label:hover{background:rgba(249,115,22,.05)}
+.injury-cb-label input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.injury-cb-text{font-size:.9rem;color:var(--text-2)}
+.selected-injuries-preview{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:0}
+.inj-tag{background:var(--accent-dim);border:1px solid rgba(249,115,22,.25);color:var(--accent-light);font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:100px}
+.no-injuries-note{font-size:.85rem;color:var(--text-muted);text-align:center;padding:16px;width:100%}
+/* TIMEFRAME */
+.tf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.tf-btn{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text-2);font-size:.88rem;font-weight:600;padding:10px 0;cursor:pointer;transition:all .15s;font-family:inherit}
+.tf-btn:hover{border-color:var(--border-strong);color:var(--text);background:var(--card-hover)}
+.tf-btn.selected{border-color:var(--accent);background:var(--accent-dim);color:var(--accent-light)}
+.tf-phase-label{text-align:center;padding:8px;font-size:.82rem;font-weight:600;color:var(--accent);background:var(--accent-dim);border-radius:var(--radius-sm);margin-bottom:4px}
+.tf-phase-desc{text-align:center;font-size:.78rem;color:var(--text-muted)}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 20px;font-size:.85rem;font-weight:600;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.green{border-color:rgba(34,197,94,.3);color:var(--green)}
+/* RESPONSIVE */
+@media(max-width:600px){
+  .day-grid{grid-template-columns:1fr}
+  .hero-stats{gap:24px}
+  .field-row{grid-template-columns:1fr}
+  .level-grid{grid-template-columns:1fr}
+  .hero{padding:60px 20px 40px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo"><span>Phoenix</span>Fit</div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" onclick="App.goHome()">Home</button>
+  </div>
+</nav>
+
+<!-- HERO SCREEN -->
+<section id="screen-hero" class="screen active">
+  <div class="hero">
+    <div class="hero-badge">🔥 AI Fitness Agent</div>
+    <h1 class="hero-title">Train smarter with <span>AI precision</span></h1>
+    <p class="hero-sub">PhoenixFit builds a personalized strength program based on your body, skill level, and timeline — then adapts as you grow.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-n">55</div><div class="hero-stat-l">Exercises</div></div>
+      <div class="hero-stat"><div class="hero-stat-n">4</div><div class="hero-stat-l">Skill Levels</div></div>
+      <div class="hero-stat"><div class="hero-stat-n">3</div><div class="hero-stat-l">Channels</div></div>
+      <div class="hero-stat"><div class="hero-stat-n">12</div><div class="hero-stat-l">Timeframes</div></div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px">
+      <button class="btn btn-primary btn-lg" onclick="App.startForm()">Build My Plan 🔥</button>
+      <button class="btn btn-outline btn-lg" onclick="App.startForm()">How It Works</button>
+    </div>
+  </div>
+  <div class="hero-features">
+    <div class="hero-feature">
+      <div class="hero-feature-icon">🧬</div>
+      <div class="hero-feature-title">Injury-Aware</div>
+      <div class="hero-feature-desc">20 injury profiles automatically adjust your loads and rep ranges</div>
+    </div>
+    <div class="hero-feature">
+      <div class="hero-feature-icon">📈</div>
+      <div class="hero-feature-title">Progressive Overload</div>
+      <div class="hero-feature-desc">Loads scale automatically with your chosen timeframe and phase</div>
+    </div>
+    <div class="hero-feature">
+      <div class="hero-feature-icon">📅</div>
+      <div class="hero-feature-title">Calendar Export</div>
+      <div class="hero-feature-desc">Export to Apple Calendar, Google Calendar, or any ICS app</div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM SCREEN -->
+<section id="screen-form" class="screen">
+  <div class="form-wrap">
+    <div class="form-progress">
+      <div class="progress-bar"><div class="progress-fill" id="form-progress-fill" style="width:25%"></div></div>
+      <div class="progress-steps" id="form-progress-steps">
+        <span class="progress-step active" data-step="1">Your Info</span>
+        <span class="progress-step" data-step="2">Injuries</span>
+        <span class="progress-step" data-step="3">Skill &amp; Duration</span>
+        <span class="progress-step" data-step="4">Review</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Biometrics -->
+    <div class="form-step active" id="step-1">
+      <h2 class="form-step-title">Tell us about yourself</h2>
+      <p class="form-step-sub">Basic info so we can calculate your training loads accurately.</p>
+      <div class="field-group">
+        <label class="field-label">Age</label>
+        <input class="field-input" type="number" id="field-age" min="18" max="22" placeholder="18–22" />
+        <span class="field-error" id="err-age">Age must be between 18 and 22.</span>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Height (ft)</label>
+          <input class="field-input" type="number" id="field-height-ft" min="4" max="7" placeholder="5" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Height (in)</label>
+          <input class="field-input" type="number" id="field-height-in" min="0" max="11" placeholder="10" />
+        </div>
+      </div>
+      <span class="field-error" id="err-height">Please enter a valid height.</span>
+      <div class="field-group">
+        <label class="field-label">Weight (lbs)</label>
+        <input class="field-input" type="number" id="field-weight" min="80" max="400" placeholder="165" />
+        <span class="field-error" id="err-weight">Please enter a valid weight (80–400 lbs).</span>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Gender</label>
+        <div class="select-grid">
+          <div class="select-card" data-val="male" onclick="App.selectGender(this)">
+            <div class="select-card-icon">♂️</div>
+            <div class="select-card-label">Male</div>
+          </div>
+          <div class="select-card" data-val="female" onclick="App.selectGender(this)">
+            <div class="select-card-icon">♀️</div>
+            <div class="select-card-label">Female</div>
+          </div>
+          <div class="select-card" data-val="nonbinary" onclick="App.selectGender(this)">
+            <div class="select-card-icon">⚧</div>
+            <div class="select-card-label">Non-binary</div>
+          </div>
+          <div class="select-card" data-val="prefer_not" onclick="App.selectGender(this)">
+            <div class="select-card-icon">🤐</div>
+            <div class="select-card-label">Prefer not to say</div>
+          </div>
+        </div>
+        <span class="field-error" id="err-gender">Please select a gender.</span>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="App.goHome()">← Home</button>
+        <button class="btn btn-primary" onclick="App.step1Next()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Injuries -->
+    <div class="form-step" id="step-2">
+      <h2 class="form-step-title">Any injuries?</h2>
+      <p class="form-step-sub">Select all that apply. We'll adjust your loads and rep ranges — you won't be excluded from any exercises.</p>
+      <div id="injury-accordion"></div>
+      <div class="selected-injuries-preview" id="selected-injuries-preview">
+        <p class="no-injuries-note">No injuries selected — tap a group above to expand</p>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="App.prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="App.nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Skill + Timeframe -->
+    <div class="form-step" id="step-3">
+      <h2 class="form-step-title">Skill level &amp; duration</h2>
+      <p class="form-step-sub">Your skill level sets exercise complexity. Your duration shapes intensity.</p>
+      <div class="level-grid" id="skill-grid">
+        <div class="level-card" data-skill="beginner" onclick="App.selectSkill(this)">
+          <div class="level-card-top"><span class="level-icon">🌱</span><span class="level-name">Beginner</span><span class="level-badge">NEW</span></div>
+          <p class="level-desc">Less than 1 year of consistent training. Learning movement patterns.</p>
+          <div class="level-tags"><span class="level-tag">3×/week</span><span class="level-tag">Full Body</span><span class="level-tag">Dumbbells</span></div>
+        </div>
+        <div class="level-card" data-skill="intermediate" onclick="App.selectSkill(this)">
+          <div class="level-card-top"><span class="level-icon">💪</span><span class="level-name">Intermediate</span><span class="level-badge">POP</span></div>
+          <p class="level-desc">1–3 years training. Solid form on fundamentals, ready to specialize.</p>
+          <div class="level-tags"><span class="level-tag">4×/week</span><span class="level-tag">Push/Pull/Legs</span><span class="level-tag">Barbell</span></div>
+        </div>
+        <div class="level-card" data-skill="advanced" onclick="App.selectSkill(this)">
+          <div class="level-card-top"><span class="level-icon">🔥</span><span class="level-name">Advanced</span></div>
+          <p class="level-desc">3–6 years. Chasing PRs, periodization, specialized hypertrophy work.</p>
+          <div class="level-tags"><span class="level-tag">5×/week</span><span class="level-tag">Upper/Lower</span><span class="level-tag">High Volume</span></div>
+        </div>
+        <div class="level-card" data-skill="professional" onclick="App.selectSkill(this)">
+          <div class="level-card-top"><span class="level-icon">🏆</span><span class="level-name">Professional</span></div>
+          <p class="level-desc">Competitive athlete. Peaking, maximal intensity, technical mastery.</p>
+          <div class="level-tags"><span class="level-tag">6×/week</span><span class="level-tag">PPL + Recovery</span><span class="level-tag">Competition</span></div>
+        </div>
+      </div>
+      <span class="field-error" id="err-skill">Please select a skill level.</span>
+      <div style="margin-top:28px;margin-bottom:8px">
+        <label style="display:block;font-size:.82rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px">Plan Duration</label>
+        <div class="tf-grid" id="tf-grid"></div>
+        <div class="tf-phase-label" id="tf-phase-label">Foundation Phase</div>
+        <div class="tf-phase-desc" id="tf-phase-desc">Loads reduced — focus on technique and consistency</div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="App.prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="App.step3Next()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Review -->
+    <div class="form-step" id="step-4">
+      <h2 class="form-step-title">Review your info</h2>
+      <p class="form-step-sub">Everything look right? We'll generate your plan in seconds.</p>
+      <div class="review-section">
+        <div class="review-section-header">Biometrics</div>
+        <div class="review-rows">
+          <div class="review-row"><span class="review-key">Age</span><span class="review-val" id="rv-age">—</span></div>
+          <div class="review-row"><span class="review-key">Height</span><span class="review-val" id="rv-height">—</span></div>
+          <div class="review-row"><span class="review-key">Weight</span><span class="review-val" id="rv-weight">—</span></div>
+          <div class="review-row"><span class="review-key">Gender</span><span class="review-val" id="rv-gender">—</span></div>
+        </div>
+      </div>
+      <div class="review-section">
+        <div class="review-section-header">Injuries</div>
+        <div class="review-rows">
+          <div class="review-row">
+            <span class="review-key">Selected</span>
+            <div class="review-tags" id="rv-injuries"></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-section">
+        <div class="review-section-header">Plan Settings</div>
+        <div class="review-rows">
+          <div class="review-row"><span class="review-key">Skill Level</span><span class="review-val" id="rv-skill">—</span></div>
+          <div class="review-row"><span class="review-key">Duration</span><span class="review-val" id="rv-duration">—</span></div>
+          <div class="review-row"><span class="review-key">Phase</span><span class="review-val" id="rv-phase">—</span></div>
+        </div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="App.prevStep()">← Back</button>
+        <button class="btn btn-primary" onclick="App.generatePlan()">Generate My Plan 🔥</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GENERATING SCREEN -->
+<section id="screen-generating" class="screen">
+  <div class="gen-wrap">
+    <div class="gen-logo">🔥</div>
+    <h2 class="gen-title">Building your plan…</h2>
+    <p class="gen-sub">Our AI is crafting your personalized program.</p>
+    <div class="gen-progress"><div class="gen-bar" id="gen-bar"></div></div>
+    <div class="gen-steps">
+      <div class="gen-step-item" id="gstep-0"><span class="gen-step-dot"></span>Analyzing biometrics &amp; skill level</div>
+      <div class="gen-step-item" id="gstep-1"><span class="gen-step-dot"></span>Selecting exercises for your level</div>
+      <div class="gen-step-item" id="gstep-2"><span class="gen-step-dot"></span>Applying injury adjustments</div>
+      <div class="gen-step-item" id="gstep-3"><span class="gen-step-dot"></span>Calculating progressive loads</div>
+      <div class="gen-step-item" id="gstep-4"><span class="gen-step-dot"></span>Structuring weekly split</div>
+      <div class="gen-step-item" id="gstep-5"><span class="gen-step-dot"></span>Finalizing your program</div>
+    </div>
+  </div>
+</section>
+
+<!-- PLAN SCREEN -->
+<section id="screen-plan" class="screen">
+  <div class="plan-header">
+    <div class="plan-header-inner">
+      <div class="plan-title">Your PhoenixFit Plan 🔥</div>
+      <div class="plan-badges" id="plan-badges"></div>
+    </div>
+  </div>
+  <div class="plan-content">
+    <div class="day-grid" id="plan-day-grid"></div>
+    <div class="plan-actions" style="margin-top:32px">
+      <div class="plan-actions-title">Export &amp; Schedule</div>
+      <div class="plan-action-btns">
+        <button class="btn btn-primary" onclick="App.exportICS()">📅 Export to Calendar</button>
+        <button class="btn btn-ghost" onclick="App.goToCheckin()">📊 Weekly Check-in</button>
+        <button class="btn btn-ghost" onclick="App.goHome()">🏠 Start Over</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIRMED SCREEN -->
+<section id="screen-confirmed" class="screen">
+  <div class="confirmed-wrap">
+    <div class="confirmed-icon">✅</div>
+    <h2 class="confirmed-title">Plan Confirmed!</h2>
+    <p class="confirmed-sub">Your personalized training plan is ready. Add it to your calendar and start training.</p>
+    <div class="confirmed-details" id="confirmed-details"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-primary" onclick="App.goToCheckin()">Start Check-in</button>
+      <button class="btn btn-ghost" onclick="App.goHome()">Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHECK-IN SCREEN -->
+<section id="screen-checkin" class="screen">
+  <div class="checkin-wrap">
+    <h2 class="checkin-title">Weekly Check-in</h2>
+    <p class="checkin-sub">How's training going? We'll adapt your plan based on your progress.</p>
+    <div class="field-group">
+      <div class="field-label">How are you feeling overall?</div>
+      <div class="mood-grid">
+        <button class="mood-btn" data-mood="1" onclick="App.selectMood(this)"><span class="mood-emoji">😩</span><span class="mood-label">Rough</span></button>
+        <button class="mood-btn" data-mood="2" onclick="App.selectMood(this)"><span class="mood-emoji">😕</span><span class="mood-label">Meh</span></button>
+        <button class="mood-btn" data-mood="3" onclick="App.selectMood(this)"><span class="mood-emoji">🙂</span><span class="mood-label">OK</span></button>
+        <button class="mood-btn" data-mood="4" onclick="App.selectMood(this)"><span class="mood-emoji">😄</span><span class="mood-label">Good</span></button>
+        <button class="mood-btn" data-mood="5" onclick="App.selectMood(this)"><span class="mood-emoji">🔥</span><span class="mood-label">Crushing it</span></button>
+      </div>
+    </div>
+    <div class="field-group perf-section">
+      <div class="field-label perf-label">Performance vs. last week (1–5)</div>
+      <div class="perf-scale">
+        <button class="perf-btn" data-perf="1" onclick="App.selectPerf(this)">1</button>
+        <button class="perf-btn" data-perf="2" onclick="App.selectPerf(this)">2</button>
+        <button class="perf-btn" data-perf="3" onclick="App.selectPerf(this)">3</button>
+        <button class="perf-btn" data-perf="4" onclick="App.selectPerf(this)">4</button>
+        <button class="perf-btn" data-perf="5" onclick="App.selectPerf(this)">5</button>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Sessions completed this week</label>
+      <input class="field-input" type="number" id="checkin-sessions" min="0" max="7" placeholder="e.g. 3" />
+    </div>
+    <div class="field-group">
+      <label class="field-label">Notes (optional)</label>
+      <input class="field-input" type="text" id="checkin-notes" placeholder="e.g. felt strong on squats, right knee a bit sore" />
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="App.submitCheckin()">Submit Check-in →</button>
+  </div>
+</section>
+
+<!-- CHECK-IN RESULT SCREEN -->
+<section id="screen-checkin-result" class="screen">
+  <div class="checkin-wrap">
+    <h2 class="checkin-title">Check-in Complete 🎯</h2>
+    <p class="checkin-sub">Based on your feedback, here's what we recommend:</p>
+    <div class="checkin-result-card" id="checkin-result-content"></div>
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <button class="btn btn-primary" onclick="App.showScreen('screen-plan')">View Plan</button>
+      <button class="btn btn-ghost" onclick="App.goHome()">Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+
+const INJURY_GROUPS = [
+  { id:'ub', label:'💪 Upper Body', sub:'Shoulder, Arm, Wrist', injuries:[
+    {id:'shoulder_impingement',label:'Shoulder impingement',flags:['shoulder'],lm:0.60},
+    {id:'rotator_cuff',label:'Rotator cuff injury',flags:['shoulder'],lm:0.50},
+    {id:'labral_tear',label:'Labral tear (shoulder)',flags:['shoulder'],lm:0.40},
+    {id:'elbow_tendinitis',label:"Elbow tendinitis (tennis/golfer's elbow)",flags:['elbow'],lm:0.65},
+    {id:'wrist_strain',label:'Wrist strain / pain',flags:['wrist'],lm:0.70},
+  ]},
+  { id:'cb', label:'🦴 Core & Back', sub:'', injuries:[
+    {id:'lower_back_strain',label:'Lower back strain',flags:['lower_back'],lm:0.60},
+    {id:'herniated_disc',label:'Herniated disc',flags:['lower_back'],lm:0.40},
+    {id:'sciatica',label:'Sciatica / nerve pain',flags:['lower_back'],lm:0.50},
+    {id:'upper_back_strain',label:'Upper back strain (thoracic)',flags:['shoulder','lower_back'],lm:0.70},
+    {id:'core_strain',label:'Core muscle strain (abdominal/oblique)',flags:['lower_back'],lm:0.65},
+  ]},
+  { id:'lb', label:'🦵 Lower Body', sub:'Hips, Thighs, Knees', injuries:[
+    {id:'knee_pain',label:'Knee pain (general)',flags:['knee'],lm:0.65},
+    {id:'patellar_tendinitis',label:"Patellar tendinitis (jumper's knee)",flags:['knee'],lm:0.55},
+    {id:'acl_injury',label:'ACL / ligament injury (knee)',flags:['knee'],lm:0.40},
+    {id:'hip_flexor_strain',label:'Hip flexor strain',flags:['hip'],lm:0.65},
+    {id:'hamstring_strain',label:'Hamstring strain',flags:['knee'],lm:0.60},
+  ]},
+  { id:'fa', label:'🦶 Foot & Ankle', sub:'', injuries:[
+    {id:'ankle_sprain',label:'Ankle sprain',flags:['knee','hip'],lm:0.70},
+    {id:'heel_pain',label:'Heel pain',flags:['knee'],lm:0.75},
+    {id:'achilles_tendinitis',label:'Achilles tendinitis',flags:['knee'],lm:0.60},
+    {id:'shin_splints',label:'Shin splints',flags:['knee'],lm:0.65},
+    {id:'foot_stress_fracture',label:'Foot stress fracture',flags:['knee','hip'],lm:0.30},
+  ]},
+];
+
+const TF_MULT = {1:0.80,2:0.85,3:0.90,4:0.95,5:1.00,6:1.00,7:1.05,8:1.05,9:1.10,10:1.10,11:1.15,12:1.15};
+const TF_PHASE = {1:'Foundation',2:'Foundation',3:'Foundation',4:'Building',5:'Building',6:'Building',7:'Strength',8:'Strength',9:'Strength',10:'Peak',11:'Peak',12:'Peak'};
+const TF_PHASE_DESC = {
+  Foundation:'Loads reduced — focus on technique and consistency',
+  Building:'Building volume — progressive overload begins',
+  Strength:'Strength phase — heavier loads, fewer reps',
+  Peak:'Peak phase — maximum intensity and density'
+};
+
+const SPLIT_CONFIG = {
+  beginner:     { split:['Full-Body Compound','Full-Body Compound','Full-Body Compound'], label:'3x/week Full Body' },
+  intermediate: { split:['Push','Pull','Legs','Push'], label:'4x/week Push/Pull/Legs' },
+  advanced:     { split:['Push','Pull','Legs','Upper','Lower'], label:'5x/week Upper/Lower' },
+  professional: { split:['Push','Pull','Legs','Push','Pull','Active Recovery'], label:'6x/week PPL + Recovery' },
+};
+
+const DAY_CODE = {'Full-Body Compound':'F','Push':'Pu','Pull':'Pl','Legs':'L','Upper':'U','Lower':'Lo','Active Recovery':'R'};
+const CODE_DAY = Object.fromEntries(Object.entries(DAY_CODE).map(([k,v])=>[v,k]));
+const SKILL_CODE = {beginner:'b',intermediate:'i',advanced:'a',professional:'p'};
+const CODE_SKILL = Object.fromEntries(Object.entries(SKILL_CODE).map(([k,v])=>[v,k]));
+
+const EXERCISES = [
+  // BEGINNER — Full-Body Compound
+  {id:'EX001',skill:'beginner',day:'Full-Body Compound',name:'Goblet Squat',equipment:'Dumbbell',sets:3,reps:'10-12',formula:'bodyweight*0.25',flags:['knee'],video:'https://www.youtube.com/watch?v=C_VtOYc6j5c',videoLabel:'CrossFit: Air Squat',cues:'Keep chest tall, drive knees out, sit deep'},
+  {id:'EX002',skill:'beginner',day:'Full-Body Compound',name:'Romanian Deadlift DB',equipment:'Dumbbell/Bench',sets:3,reps:'10-12',formula:'bodyweight*0.30',flags:['lower_back'],video:'https://www.youtube.com/watch?v=op9kVnSso6Q',videoLabel:'CrossFit: Deadlift',cues:'Hinge at hips, soft knee, feel hamstring stretch'},
+  {id:'EX003',skill:'beginner',day:'Full-Body Compound',name:'DB Bench Press',equipment:'Dumbbell/Bench',sets:3,reps:'10-12',formula:'bodyweight*0.25',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=bench+press',videoLabel:'Tyler Path: Bench Press',cues:'Retract shoulder blades, lower with control'},
+  {id:'EX004',skill:'beginner',day:'Full-Body Compound',name:'DB Row',equipment:'Dumbbell/Bench',sets:3,reps:'10-12',formula:'bodyweight*0.25',flags:['lower_back','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=dumbbell+row',videoLabel:'Tyler Path: DB Row',cues:'Drive elbow to hip pocket, brace core'},
+  {id:'EX005',skill:'beginner',day:'Full-Body Compound',name:'DB Shoulder Press',equipment:'Dumbbell',sets:3,reps:'10-12',formula:'bodyweight*0.15',flags:['shoulder'],video:'https://www.youtube.com/watch?v=xe19t2_6yis',videoLabel:'CrossFit: Shoulder Press',cues:'Neutral spine, press overhead, avoid flaring elbows'},
+  {id:'EX006',skill:'beginner',day:'Full-Body Compound',name:'Plank',equipment:'None',sets:3,reps:'30-60s',formula:'0',flags:['lower_back','wrist'],video:'https://www.youtube.com/@DeltaBolic/search?query=plank',videoLabel:'DeltaBolic: Plank',cues:'Squeeze glutes and abs, neutral spine'},
+  {id:'EX007',skill:'beginner',day:'Full-Body Compound',name:'Hip Thrust DB',equipment:'Dumbbell/Bench',sets:3,reps:'12-15',formula:'bodyweight*0.35',flags:['lower_back','knee'],video:'https://www.youtube.com/@DeltaBolic/search?query=hip+thrust',videoLabel:'DeltaBolic: Hip Thrust',cues:'Drive through heels, squeeze glutes at top'},
+  {id:'EX008',skill:'beginner',day:'Full-Body Compound',name:'Face Pull',equipment:'Cable/Band',sets:3,reps:'15-20',formula:'bodyweight*0.08',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=face+pull',videoLabel:'Tyler Path: Face Pull',cues:'Pull to forehead level, elbows high, external rotate'},
+  {id:'EX009',skill:'beginner',day:'Full-Body Compound',name:'Lat Pulldown',equipment:'Cable Machine',sets:3,reps:'10-12',formula:'bodyweight*0.40',flags:['shoulder','elbow'],video:'https://www.youtube.com/@DeltaBolic/search?query=lat+pulldown',videoLabel:'DeltaBolic: Lat Pulldown',cues:'Lean back slightly, pull to upper chest, squeeze lats'},
+  // INTERMEDIATE — Push
+  {id:'EX010',skill:'intermediate',day:'Push',name:'Barbell Bench Press',equipment:'Barbell/Bench',sets:4,reps:'6-10',formula:'bodyweight*0.40',flags:['shoulder','wrist'],video:'https://www.youtube.com/@tyler-path/search?query=bench+press',videoLabel:'Tyler Path: Bench Press',cues:'Arch slightly, tuck elbows 45°, touch chest'},
+  {id:'EX011',skill:'intermediate',day:'Push',name:'Incline DB Press',equipment:'Dumbbell/Bench',sets:3,reps:'10-12',formula:'bodyweight*0.30',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=incline+press',videoLabel:'Tyler Path: Incline Press',cues:'30-45° incline, press at slight inward arc'},
+  {id:'EX012',skill:'intermediate',day:'Push',name:'Overhead Barbell Press',equipment:'Barbell',sets:3,reps:'6-10',formula:'bodyweight*0.30',flags:['shoulder','lower_back'],video:'https://www.youtube.com/watch?v=X6-DMh-t4nQ',videoLabel:'CrossFit: Push Press',cues:'Brace abs hard, bar path in front of face'},
+  {id:'EX013',skill:'intermediate',day:'Push',name:'Cable Lateral Raise',equipment:'Cable Machine',sets:3,reps:'15-20',formula:'bodyweight*0.08',flags:['shoulder'],video:'https://www.youtube.com/@DeltaBolic/search?query=lateral+raise',videoLabel:'DeltaBolic: Lateral Raise',cues:'Lead with elbow, slight forward lean, stop at shoulder height'},
+  {id:'EX014',skill:'intermediate',day:'Push',name:'Tricep Pushdown',equipment:'Cable Machine',sets:3,reps:'12-15',formula:'bodyweight*0.15',flags:['elbow','wrist'],video:'https://www.youtube.com/@DeltaBolic/search?query=tricep+pushdown',videoLabel:'DeltaBolic: Tricep Pushdown',cues:'Elbows pinned to sides, full extension, slow eccentric'},
+  {id:'EX015',skill:'intermediate',day:'Push',name:'Dip Bodyweight',equipment:'Dip Station',sets:3,reps:'8-12',formula:'0',flags:['shoulder','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=dips',videoLabel:'Tyler Path: Dips',cues:'Slight forward lean for chest, control descent'},
+  // INTERMEDIATE — Pull
+  {id:'EX016',skill:'intermediate',day:'Pull',name:'Barbell Row',equipment:'Barbell',sets:4,reps:'6-10',formula:'bodyweight*0.50',flags:['lower_back','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=barbell+row',videoLabel:'Tyler Path: Barbell Row',cues:'Hinge to 45°, pull to lower sternum, squeeze upper back'},
+  {id:'EX017',skill:'intermediate',day:'Pull',name:'Seated Cable Row',equipment:'Cable Machine',sets:3,reps:'10-12',formula:'bodyweight*0.35',flags:['lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=cable+row',videoLabel:'Tyler Path: Cable Row',cues:'Neutral spine, drive elbows back, pause at end range'},
+  {id:'EX018',skill:'intermediate',day:'Pull',name:'Pull-Up',equipment:'Pull-Up Bar',sets:3,reps:'6-10',formula:'0',flags:['shoulder','elbow'],video:'https://www.youtube.com/watch?v=aAggnpPyR6E',videoLabel:'CrossFit: Pull-Up',cues:'Dead hang start, pull until chin clears bar, control descent'},
+  {id:'EX019',skill:'intermediate',day:'Pull',name:'Barbell Curl',equipment:'Barbell',sets:3,reps:'10-12',formula:'bodyweight*0.20',flags:['elbow','wrist'],video:'https://www.youtube.com/@tyler-path/search?query=barbell+curl',videoLabel:'Tyler Path: Barbell Curl',cues:'Keep elbows fixed, supinate wrist at top, no swinging'},
+  {id:'EX020',skill:'intermediate',day:'Pull',name:'Hammer Curl',equipment:'Dumbbell',sets:3,reps:'12-15',formula:'bodyweight*0.12',flags:['elbow','wrist'],video:'https://www.youtube.com/shorts/E-Ru1nwKiQ4',videoLabel:'DeltaBolic: Bicep Curl',cues:'Neutral grip throughout, curl to shoulder height'},
+  // INTERMEDIATE — Legs
+  {id:'EX021',skill:'intermediate',day:'Legs',name:'Barbell Back Squat',equipment:'Barbell/Rack',sets:4,reps:'6-10',formula:'bodyweight*0.60',flags:['knee','lower_back'],video:'https://www.youtube.com/watch?v=m4ytaCJZpl0',videoLabel:'CrossFit: Front/Back Squat',cues:'Bar on traps, brace 360°, drive knees out'},
+  {id:'EX022',skill:'intermediate',day:'Legs',name:'Romanian Deadlift Barbell',equipment:'Barbell',sets:3,reps:'8-12',formula:'bodyweight*0.55',flags:['lower_back'],video:'https://www.youtube.com/watch?v=op9kVnSso6Q',videoLabel:'CrossFit: Deadlift',cues:'Bar stays close to legs, hinge until hamstring tension'},
+  {id:'EX023',skill:'intermediate',day:'Legs',name:'Leg Press',equipment:'Leg Press Machine',sets:3,reps:'10-15',formula:'bodyweight*0.80',flags:['knee'],video:'https://www.youtube.com/@tyler-path/search?query=leg+press',videoLabel:'Tyler Path: Leg Press',cues:'High foot placement for glutes, never lock knees'},
+  {id:'EX024',skill:'intermediate',day:'Legs',name:'Leg Curl',equipment:'Leg Curl Machine',sets:3,reps:'12-15',formula:'bodyweight*0.30',flags:['knee'],video:'https://www.youtube.com/@tyler-path/search?query=leg+curl',videoLabel:'Tyler Path: Leg Curl',cues:'Flex toes toward shin, curl to full contraction'},
+  {id:'EX025',skill:'intermediate',day:'Legs',name:'Leg Extension',equipment:'Leg Extension Machine',sets:3,reps:'12-15',formula:'bodyweight*0.35',flags:['knee'],video:'https://www.youtube.com/@tyler-path/search?query=leg+extension',videoLabel:'Tyler Path: Leg Extension',cues:'Avoid jerking at lockout, slow eccentric'},
+  {id:'EX026',skill:'intermediate',day:'Legs',name:'Standing Calf Raise',equipment:'Calf Raise Machine',sets:4,reps:'15-20',formula:'bodyweight*0.60',flags:['knee'],video:'https://www.youtube.com/@DeltaBolic/search?query=calf+raise',videoLabel:'DeltaBolic: Calf Raise',cues:'Full range: deep stretch at bottom, 2-second hold at top'},
+  // ADVANCED — Push
+  {id:'EX027',skill:'advanced',day:'Push',name:'Close-Grip Bench Press',equipment:'Barbell/Bench',sets:4,reps:'6-8',formula:'bodyweight*0.45',flags:['shoulder','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=close+grip+bench',videoLabel:'Tyler Path: Close Grip Bench',cues:'Grip shoulder-width, elbows 45° tuck, tricep lockout'},
+  {id:'EX028',skill:'advanced',day:'Push',name:'Weighted Dip',equipment:'Dip Station/Belt',sets:4,reps:'6-10',formula:'bodyweight*0.20',flags:['shoulder','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=weighted+dips',videoLabel:'Tyler Path: Weighted Dips',cues:'Add load via belt, forward lean, control to 90°'},
+  {id:'EX029',skill:'advanced',day:'Push',name:'Incline Barbell Press',equipment:'Barbell/Bench',sets:4,reps:'6-10',formula:'bodyweight*0.45',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=incline+barbell+press',videoLabel:'Tyler Path: Incline Barbell Press',cues:'30° incline, elbows slightly wider, brief pause on chest'},
+  {id:'EX030',skill:'advanced',day:'Push',name:'Cable Fly',equipment:'Cable Machine',sets:3,reps:'12-15',formula:'bodyweight*0.12',flags:['shoulder'],video:'https://www.youtube.com/@DeltaBolic/search?query=cable+fly',videoLabel:'DeltaBolic: Cable Fly',cues:'Slight elbow bend, squeeze pecs at midline'},
+  // ADVANCED — Pull
+  {id:'EX031',skill:'advanced',day:'Pull',name:'Weighted Pull-Up',equipment:'Pull-Up Bar/Belt',sets:4,reps:'4-8',formula:'bodyweight*0.25',flags:['shoulder','elbow'],video:'https://www.youtube.com/watch?v=aAggnpPyR6E',videoLabel:'CrossFit: Pull-Up',cues:'Belt for load, full dead hang, pull chest to bar, 3s descent'},
+  {id:'EX032',skill:'advanced',day:'Pull',name:'Pendlay Row',equipment:'Barbell',sets:4,reps:'5-8',formula:'bodyweight*0.55',flags:['lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=pendlay+row',videoLabel:'Tyler Path: Pendlay Row',cues:'Bar returns to floor each rep, explosive pull to lower chest'},
+  {id:'EX033',skill:'advanced',day:'Pull',name:'EZ Bar Curl',equipment:'EZ Bar',sets:3,reps:'8-12',formula:'bodyweight*0.22',flags:['elbow','wrist'],video:'https://www.youtube.com/@tyler-path/search?query=ez+bar+curl',videoLabel:'Tyler Path: EZ Bar Curl',cues:'Semi-supinated grip, strict form, full ROM'},
+  {id:'EX034',skill:'advanced',day:'Pull',name:'Chest-Supported Row',equipment:'DB/Incline Bench',sets:4,reps:'10-12',formula:'bodyweight*0.35',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=chest+supported+row',videoLabel:'Tyler Path: Chest Supported Row',cues:'Chest on pad, drive elbows wide for rear delts'},
+  // ADVANCED — Legs
+  {id:'EX035',skill:'advanced',day:'Legs',name:'Bulgarian Split Squat',equipment:'Dumbbell/Bench',sets:3,reps:'8-10',formula:'bodyweight*0.25',flags:['knee','hip'],video:'https://www.youtube.com/@tyler-path/search?query=bulgarian+split+squat',videoLabel:'Tyler Path: Bulgarian Split Squat',cues:'Rear foot elevated, front shin vertical, drop straight down'},
+  {id:'EX036',skill:'advanced',day:'Legs',name:'Conventional Deadlift',equipment:'Barbell',sets:4,reps:'4-6',formula:'bodyweight*0.75',flags:['lower_back','knee'],video:'https://www.youtube.com/watch?v=op9kVnSso6Q',videoLabel:'CrossFit: Deadlift',cues:'Hips above knees, bar over mid-foot, lat engagement'},
+  {id:'EX037',skill:'advanced',day:'Legs',name:'Hack Squat',equipment:'Hack Squat Machine',sets:3,reps:'8-12',formula:'bodyweight*0.60',flags:['knee','lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=hack+squat',videoLabel:'Tyler Path: Hack Squat',cues:'Shoulder-width stance, full depth, knees track over toes'},
+  {id:'EX038',skill:'advanced',day:'Legs',name:'Nordic Hamstring Curl',equipment:'Anchored/GHD',sets:3,reps:'4-8',formula:'0',flags:['knee'],video:'https://www.youtube.com/@tyler-path/search?query=nordic+curl',videoLabel:'Tyler Path: Nordic Curl',cues:'Lower with control, eccentric focus, use hands to catch'},
+  // ADVANCED — Upper
+  {id:'EX039',skill:'advanced',day:'Upper',name:'Arnold Press',equipment:'Dumbbell',sets:3,reps:'10-12',formula:'bodyweight*0.18',flags:['shoulder'],video:'https://www.youtube.com/@DeltaBolic/search?query=arnold+press',videoLabel:'DeltaBolic: Arnold Press',cues:'Rotate palms-in to palms-out as you press'},
+  {id:'EX040',skill:'advanced',day:'Upper',name:'T-Bar Row',equipment:'T-Bar/Landmine',sets:4,reps:'8-12',formula:'bodyweight*0.45',flags:['lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=t-bar+row',videoLabel:'Tyler Path: T-Bar Row',cues:'Neutral grip, drive elbows back, squeeze rhomboids'},
+  // ADVANCED — Lower
+  {id:'EX041',skill:'advanced',day:'Lower',name:'Barbell Hip Thrust',equipment:'Barbell/Bench',sets:4,reps:'8-12',formula:'bodyweight*0.80',flags:['lower_back','knee'],video:'https://www.youtube.com/@DeltaBolic/search?query=hip+thrust',videoLabel:'DeltaBolic: Hip Thrust',cues:'Pad on hips, drive through heels, posterior pelvic tilt'},
+  {id:'EX042',skill:'advanced',day:'Lower',name:'Walking Lunge DB',equipment:'Dumbbell',sets:3,reps:'10-12',formula:'bodyweight*0.20',flags:['knee','hip'],video:'https://www.youtube.com/@tyler-path/search?query=walking+lunge',videoLabel:'Tyler Path: Walking Lunge',cues:'Step long for 90° front knee, torso upright'},
+  {id:'EX043',skill:'advanced',day:'Lower',name:'Good Morning',equipment:'Barbell',sets:3,reps:'8-12',formula:'bodyweight*0.25',flags:['lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=good+morning',videoLabel:'Tyler Path: Good Morning',cues:'Soft knee bend, hinge at hips, stop when back parallel'},
+  // PROFESSIONAL — Push
+  {id:'EX044',skill:'professional',day:'Push',name:'Competition Bench Press',equipment:'Barbell/Bench',sets:5,reps:'3-5',formula:'bodyweight*0.70',flags:['shoulder','wrist'],video:'https://www.youtube.com/@tyler-path/search?query=competition+bench+press',videoLabel:'Tyler Path: Competition Bench',cues:'Competition setup: leg drive, arch, tuck, full pause'},
+  {id:'EX045',skill:'professional',day:'Push',name:'Spoto Press',equipment:'Barbell/Bench',sets:4,reps:'4-6',formula:'bodyweight*0.55',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=spoto+press',videoLabel:'Tyler Path: Spoto Press',cues:'Bar stops 1-2 inches above chest, no bounce'},
+  {id:'EX046',skill:'professional',day:'Push',name:'Paused Bench Press',equipment:'Barbell/Bench',sets:4,reps:'4-6',formula:'bodyweight*0.60',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=paused+bench+press',videoLabel:'Tyler Path: Paused Bench',cues:'2-second pause on chest, full tightness maintained'},
+  // PROFESSIONAL — Pull
+  {id:'EX047',skill:'professional',day:'Pull',name:'Tempo Pull-Up',equipment:'Pull-Up Bar',sets:4,reps:'4-6',formula:'0',flags:['shoulder','elbow'],video:'https://www.youtube.com/watch?v=aAggnpPyR6E',videoLabel:'CrossFit: Pull-Up',cues:'3-1-3 tempo (3s down, 1s hold, 3s up)'},
+  {id:'EX048',skill:'professional',day:'Pull',name:'Meadows Row',equipment:'Barbell/Landmine',sets:4,reps:'8-10',formula:'bodyweight*0.35',flags:['lower_back','elbow'],video:'https://www.youtube.com/@tyler-path/search?query=meadows+row',videoLabel:'Tyler Path: Meadows Row',cues:'Single arm, elbow drives high, massive lat stretch at bottom'},
+  {id:'EX049',skill:'professional',day:'Pull',name:'Straight-Arm Pulldown',equipment:'Cable Machine',sets:3,reps:'12-15',formula:'bodyweight*0.20',flags:['shoulder'],video:'https://www.youtube.com/@DeltaBolic/search?query=straight+arm+pulldown',videoLabel:'DeltaBolic: Straight-Arm Pulldown',cues:'Keep arms straight, drive bar to thighs, squeeze lats'},
+  // PROFESSIONAL — Legs
+  {id:'EX050',skill:'professional',day:'Legs',name:'Competition Back Squat',equipment:'Barbell/Rack',sets:5,reps:'3-5',formula:'bodyweight*0.90',flags:['knee','lower_back'],video:'https://www.youtube.com/watch?v=m4ytaCJZpl0',videoLabel:'CrossFit: Front/Back Squat',cues:'Competition depth, brace maximally, spread the floor'},
+  {id:'EX051',skill:'professional',day:'Legs',name:'Pause Squat',equipment:'Barbell/Rack',sets:4,reps:'3-5',formula:'bodyweight*0.70',flags:['knee','lower_back'],video:'https://www.youtube.com/@tyler-path/search?query=pause+squat',videoLabel:'Tyler Path: Pause Squat',cues:'2-second pause at bottom, maintain tension'},
+  {id:'EX052',skill:'professional',day:'Legs',name:'Deficit Deadlift',equipment:'Barbell/Plates',sets:4,reps:'3-5',formula:'bodyweight*0.80',flags:['lower_back','knee'],video:'https://www.youtube.com/watch?v=op9kVnSso6Q',videoLabel:'CrossFit: Deadlift',cues:'Stand on 1-2 inch deficit, increases ROM'},
+  // PROFESSIONAL — Active Recovery
+  {id:'EX053',skill:'professional',day:'Active Recovery',name:'Foam Rolling',equipment:'Foam Roller',sets:1,reps:'60-90s',formula:'0',flags:[],video:'https://www.youtube.com/@DeltaBolic/search?query=foam+rolling',videoLabel:'DeltaBolic: Foam Rolling',cues:'Slow rolls, pause on tender spots 5-10 seconds'},
+  {id:'EX054',skill:'professional',day:'Active Recovery',name:'Hip Flexor Stretch',equipment:'None',sets:2,reps:'60s',formula:'0',flags:['hip'],video:'https://www.youtube.com/@DeltaBolic/search?query=hip+flexor+stretch',videoLabel:'DeltaBolic: Hip Flexor Stretch',cues:'Kneeling lunge, posterior pelvic tilt, hold without pain'},
+  {id:'EX055',skill:'professional',day:'Active Recovery',name:'Band Pull-Apart',equipment:'Resistance Band',sets:3,reps:'20',formula:'0',flags:['shoulder'],video:'https://www.youtube.com/@tyler-path/search?query=band+pull+apart',videoLabel:'Tyler Path: Band Pull-Apart',cues:'Straight arms, pull to chest level, slow eccentric'},
+];
+
+// ===================== HELPERS =====================
+
+function calcLoad(formula, bw) {
+  if (!formula || formula === '0') return 0;
+  try {
+    const bodyweight = bw;
+    return Math.round(eval(formula) * 10) / 10;
+  } catch(e) { return 0; }
+}
+
+function findInjury(id) {
+  for (const g of INJURY_GROUPS) {
+    const inj = g.injuries.find(i => i.id === id);
+    if (inj) return inj;
+  }
+  return null;
+}
+
+function modifyReps(reps, mult) {
+  if (!reps) return reps;
+  const isTime = String(reps).includes('s');
+  const cleaned = String(reps).replace('s','');
+  if (cleaned.includes('-')) {
+    const parts = cleaned.split('-');
+    const lo = Number(parts[0]);
+    const hi = Number(parts[1]);
+    const newLo = Math.max(1, Math.floor(lo * mult));
+    const newHi = Math.max(1, Math.floor(hi * mult));
+    return isTime ? newLo + '-' + newHi + 's' : newLo + '-' + newHi;
+  }
+  const n = Math.max(1, Math.floor(Number(cleaned) * mult));
+  return isTime ? n + 's' : String(n);
+}
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+function formatGender(g) {
+  const m = {male:'Male',female:'Female',nonbinary:'Non-binary',prefer_not:'Prefer not to say'};
+  return m[g] || g;
+}
+
+function phaseLabel(m) { return (TF_PHASE[m] || 'Building') + ' Phase'; }
+
+// ===================== AGENT =====================
+
+function runAgent(form) {
+  const bySkill = EXERCISES.filter(e => e.skill === form.skill_level);
+  if (!bySkill.length) return {error:'no_exercises', msg:'No exercises found for this level.'};
+
+  const injFlagMap = {};
+  (form.selected_injuries || []).forEach(injId => {
+    const inj = findInjury(injId);
+    if (!inj) return;
+    inj.flags.forEach(f => {
+      if (injFlagMap[f] === undefined || inj.lm < injFlagMap[f]) injFlagMap[f] = inj.lm;
+    });
+  });
+
+  const cfg = SPLIT_CONFIG[form.skill_level];
+  const uniqueDays = [...new Set(cfg.split)];
+  const schedule = {};
+  uniqueDays.forEach(d => { schedule[d] = bySkill.filter(e => e.day === d); });
+  const emptyDay = uniqueDays.find(d => !schedule[d].length);
+  if (emptyDay) return {error:'no_exercises', msg:'Not enough exercises for this level.'};
+
+  const tfMult = TF_MULT[form.duration_months] || 1.0;
+  const modified = [];
+
+  uniqueDays.forEach(day => {
+    schedule[day] = schedule[day].map(ex => {
+      const matchFlags = ex.flags.filter(f => injFlagMap[f] !== undefined);
+      const injMult = matchFlags.length ? Math.min(...matchFlags.map(f => injFlagMap[f])) : 1.0;
+      const baseLoad = calcLoad(ex.formula, form.weight_lbs);
+      const load_lbs = Math.round(baseLoad * injMult * tfMult * 10) / 10;
+      const injModified = injMult < 1.0;
+      if (injModified && !modified.includes(ex.name)) modified.push(ex.name);
+      return Object.assign({}, ex, {
+        load_lbs,
+        display_reps: injModified ? modifyReps(ex.reps, 0.85) : ex.reps,
+        _modified: injModified
+      });
+    });
+  });
+
+  return {
+    skill_level: form.skill_level,
+    split_days: cfg.split,
+    schedule,
+    flagged: modified,
+    duration_months: form.duration_months,
+    phase: TF_PHASE[form.duration_months] || 'Building',
+  };
+}
+
+// ===================== ICS =====================
+
+function buildICS(plan, time, months) {
+  const now = new Date();
+  const dtStamp = now.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const days = plan.split_days;
+  const dowMap = ['SU','MO','TU','WE','TH','FR','SA'];
+
+  const endDate = new Date(now);
+  endDate.setMonth(endDate.getMonth() + (months || plan.duration_months || 3));
+  const until = endDate.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+
+  const events = [];
+  const timeParts = (time || '07:00').split(':');
+  const hour = parseInt(timeParts[0]);
+  const minute = parseInt(timeParts[1]);
+
+  const seenDays = {};
+  days.forEach(function(day, idx) {
+    if (seenDays[day]) return;
+    seenDays[day] = true;
+    const exs = plan.schedule[day] || [];
+    if (!exs.length) return;
+    const desc = exs.map(function(e) {
+      return e.name + ': ' + e.sets + 'x' + (e.display_reps || e.reps) + (e.load_lbs ? ' @ ' + e.load_lbs + 'lbs' : '');
+    }).join('\\n');
+    const startDt = new Date(now);
+    startDt.setDate(startDt.getDate() + idx);
+    startDt.setHours(hour, minute, 0, 0);
+    const dtStart = startDt.toISOString().replace(/[-:]/g,'').split('.')[0];
+    const endDt = new Date(startDt);
+    endDt.setHours(endDt.getHours() + 1, endDt.getMinutes() + 30);
+    const dtEnd = endDt.toISOString().replace(/[-:]/g,'').split('.')[0];
+    const dow = dowMap[startDt.getDay()];
+    events.push([
+      'BEGIN:VEVENT',
+      'DTSTART:' + dtStart,
+      'DTEND:' + dtEnd,
+      'DTSTAMP:' + dtStamp,
+      'UID:phoenixfit-' + idx + '-' + Date.now() + '@phoenixfit',
+      'SUMMARY:PhoenixFit — ' + day,
+      'DESCRIPTION:' + desc,
+      'RRULE:FREQ=WEEKLY;BYDAY=' + dow + ';UNTIL=' + until,
+      'END:VEVENT'
+    ].join('\r\n'));
+  });
+
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PhoenixFit//EN','CALSCALE:GREGORIAN']
+    .concat(events)
+    .concat(['END:VCALENDAR'])
+    .join('\r\n');
+}
+
+// ===================== RENDER =====================
+
+function renderExCard(ex) {
+  const loadStr = ex.load_lbs > 0 ? ex.load_lbs + ' lbs' : 'Bodyweight';
+  const repsStr = ex.display_reps || ex.reps;
+  const modTag = ex._modified ? '<span class="ex-modified-tag">🩹 Adjusted</span>' : '';
+  return '<div class="ex-card' + (ex._modified ? ' modified' : '') + '">' +
+    '<div class="ex-header">' +
+      '<span class="ex-num">' + ex.id + '</span>' +
+      '<span class="ex-name">' + ex.name + '</span>' +
+      modTag +
+    '</div>' +
+    '<div class="ex-meta">' +
+      '<span class="ex-meta-chip">' + ex.equipment + '</span>' +
+      '<span class="ex-meta-chip">' + ex.sets + ' sets × ' + repsStr + '</span>' +
+      '<span class="ex-meta-chip load">' + loadStr + '</span>' +
+    '</div>' +
+    '<div class="ex-cue">' + ex.cues + '</div>' +
+    '<a class="ex-video-link" href="' + ex.video + '" target="_blank" rel="noopener">▶ ' + ex.videoLabel + '</a>' +
+    '</div>';
+}
+
+function renderDayGrid(schedule, container) {
+  container.innerHTML = '';
+  Object.entries(schedule).forEach(function(entry) {
+    const day = entry[0];
+    const exs = entry[1];
+    if (!exs || !exs.length) return;
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.innerHTML =
+      '<div class="day-card-header">' +
+        '<div>' +
+          '<div class="day-label">' + day + '</div>' +
+          '<div class="day-sub">Training Day</div>' +
+        '</div>' +
+        '<span class="day-count">' + exs.length + ' exercises</span>' +
+      '</div>' +
+      '<div class="ex-list">' + exs.map(renderExCard).join('') + '</div>';
+    container.appendChild(card);
+  });
+}
+
+// ===================== STATE =====================
+
+const State = {
+  currentStep: 1,
+  age: null,
+  height_ft: null,
+  height_in: null,
+  weight_lbs: null,
+  gender: null,
+  selectedInjuries: new Set(),
+  skill_level: null,
+  duration_months: 3,
+  mood: null,
+  perf: null,
+  currentPlan: null,
+};
+
+// ===================== APP =====================
+
+const App = {
+
+  init: function() {
+    this.renderInjuryAccordion();
+    this.renderTimeframeGrid();
+  },
+
+  showScreen: function(id) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    const el = document.getElementById(id);
+    if (el) { el.classList.add('active'); window.scrollTo(0, 0); }
+  },
+
+  goHome: function() { this.showScreen('screen-hero'); },
+  goToForm: function() { this.startForm(); },
+
+  startForm: function() {
+    State.currentStep = 1;
+    this.updateProgress();
+    this.showFormStep(1);
+    this.showScreen('screen-form');
+  },
+
+  showFormStep: function(n) {
+    document.querySelectorAll('.form-step').forEach(function(s) { s.classList.remove('active'); });
+    const el = document.getElementById('step-' + n);
+    if (el) el.classList.add('active');
+    State.currentStep = n;
+    this.updateProgress();
+  },
+
+  updateProgress: function() {
+    const n = State.currentStep;
+    const total = 4;
+    const pct = (n / total) * 100;
+    const fill = document.getElementById('form-progress-fill');
+    if (fill) fill.style.width = pct + '%';
+    document.querySelectorAll('.progress-step').forEach(function(el) {
+      const s = parseInt(el.dataset.step);
+      el.classList.remove('active','done');
+      if (s === n) el.classList.add('active');
+      else if (s < n) el.classList.add('done');
+    });
+  },
+
+  prevStep: function() {
+    if (State.currentStep > 1) this.showFormStep(State.currentStep - 1);
+    else this.goHome();
+  },
+
+  nextStep: function() {
+    if (State.currentStep < 4) this.showFormStep(State.currentStep + 1);
+  },
+
+  selectGender: function(el) {
+    document.querySelectorAll('#step-1 .select-card').forEach(function(c) { c.classList.remove('selected'); });
+    el.classList.add('selected');
+    State.gender = el.dataset.val;
+  },
+
+  step1Next: function() {
+    let ok = true;
+    const age = parseInt(document.getElementById('field-age').value);
+    const errAge = document.getElementById('err-age');
+    if (!age || age < 18 || age > 22) { errAge.classList.add('show'); ok = false; } else errAge.classList.remove('show');
+
+    const ft = parseInt(document.getElementById('field-height-ft').value);
+    const inches = parseInt(document.getElementById('field-height-in').value);
+    const errH = document.getElementById('err-height');
+    if (!ft || ft < 4 || ft > 7 || isNaN(inches) || inches < 0 || inches > 11) { errH.classList.add('show'); ok = false; } else errH.classList.remove('show');
+
+    const wt = parseFloat(document.getElementById('field-weight').value);
+    const errW = document.getElementById('err-weight');
+    if (!wt || wt < 80 || wt > 400) { errW.classList.add('show'); ok = false; } else errW.classList.remove('show');
+
+    const errG = document.getElementById('err-gender');
+    if (!State.gender) { errG.classList.add('show'); ok = false; } else errG.classList.remove('show');
+
+    if (!ok) return;
+    State.age = age;
+    State.height_ft = ft;
+    State.height_in = inches;
+    State.weight_lbs = wt;
+    this.showFormStep(2);
+  },
+
+  renderInjuryAccordion: function() {
+    const container = document.getElementById('injury-accordion');
+    if (!container) return;
+    container.innerHTML = '';
+    const self = this;
+    INJURY_GROUPS.forEach(function(group) {
+      const div = document.createElement('div');
+      div.className = 'injury-group';
+      div.id = 'ig-' + group.id;
+      const emojiPart = group.label.split(' ')[0];
+      const namePart = group.label.split(' ').slice(1).join(' ');
+      div.innerHTML =
+        '<div class="injury-group-header" id="igh-' + group.id + '" onclick="App.toggleInjuryGroup(\'' + group.id + '\')">' +
+          '<span class="ig-icon">' + emojiPart + '</span>' +
+          '<span class="ig-label">' + namePart + '</span>' +
+          (group.sub ? '<span class="ig-sub">' + group.sub + '</span>' : '') +
+          '<span class="ig-count" id="igc-' + group.id + '">0</span>' +
+          '<span class="ig-chevron">▼</span>' +
+        '</div>' +
+        '<div class="injury-group-body" id="igb-' + group.id + '">' +
+          group.injuries.map(function(inj) {
+            return '<label class="injury-cb-label">' +
+              '<input type="checkbox" id="inj-' + inj.id + '" value="' + inj.id + '" onchange="App.toggleInjury(\'' + inj.id + '\')" />' +
+              '<span class="injury-cb-text">' + inj.label + '</span>' +
+              '</label>';
+          }).join('') +
+        '</div>';
+      container.appendChild(div);
+    });
+  },
+
+  toggleInjuryGroup: function(id) {
+    const header = document.getElementById('igh-' + id);
+    const body = document.getElementById('igb-' + id);
+    if (!header || !body) return;
+    const isOpen = header.classList.contains('open');
+    header.classList.toggle('open', !isOpen);
+    body.classList.toggle('open', !isOpen);
+  },
+
+  toggleInjury: function(id) {
+    const cb = document.getElementById('inj-' + id);
+    if (!cb) return;
+    if (cb.checked) State.selectedInjuries.add(id);
+    else State.selectedInjuries.delete(id);
+    this.updateInjuryUI();
+  },
+
+  updateInjuryUI: function() {
+    INJURY_GROUPS.forEach(function(group) {
+      const count = group.injuries.filter(function(i) { return State.selectedInjuries.has(i.id); }).length;
+      const countEl = document.getElementById('igc-' + group.id);
+      const header = document.getElementById('igh-' + group.id);
+      if (countEl) { countEl.textContent = count; countEl.classList.toggle('show', count > 0); }
+      if (header) header.classList.toggle('has-selected', count > 0);
+    });
+    const preview = document.getElementById('selected-injuries-preview');
+    if (!preview) return;
+    if (State.selectedInjuries.size === 0) {
+      preview.innerHTML = '<p class="no-injuries-note">No injuries selected — tap a group above to expand</p>';
+      return;
+    }
+    const tags = [];
+    State.selectedInjuries.forEach(function(id) {
+      const inj = findInjury(id);
+      if (inj) tags.push('<span class="inj-tag">' + inj.label + '</span>');
+    });
+    preview.innerHTML = tags.join('');
+  },
+
+  renderTimeframeGrid: function() {
+    const grid = document.getElementById('tf-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const self = this;
+    for (let m = 1; m <= 12; m++) {
+      const btn = document.createElement('button');
+      btn.className = 'tf-btn' + (m === State.duration_months ? ' selected' : '');
+      btn.textContent = m + ' mo';
+      btn.dataset.months = m;
+      (function(month) {
+        btn.onclick = function() { self.selectTimeframe(month); };
+      })(m);
+      grid.appendChild(btn);
+    }
+    this.updateTimeframeLabels();
+  },
+
+  selectTimeframe: function(m) {
+    State.duration_months = m;
+    document.querySelectorAll('.tf-btn').forEach(function(b) {
+      b.classList.toggle('selected', parseInt(b.dataset.months) === m);
+    });
+    this.updateTimeframeLabels();
+  },
+
+  updateTimeframeLabels: function() {
+    const m = State.duration_months;
+    const phase = TF_PHASE[m] || 'Building';
+    const lbl = document.getElementById('tf-phase-label');
+    const desc = document.getElementById('tf-phase-desc');
+    if (lbl) lbl.textContent = phase + ' Phase';
+    if (desc) desc.textContent = TF_PHASE_DESC[phase] || '';
+  },
+
+  selectSkill: function(el) {
+    document.querySelectorAll('.level-card').forEach(function(c) { c.classList.remove('selected'); });
+    el.classList.add('selected');
+    State.skill_level = el.dataset.skill;
+  },
+
+  step3Next: function() {
+    let ok = true;
+    const errS = document.getElementById('err-skill');
+    if (!State.skill_level) { errS.classList.add('show'); ok = false; } else errS.classList.remove('show');
+    if (!ok) return;
+    this.buildReview();
+    this.showFormStep(4);
+  },
+
+  buildReview: function() {
+    document.getElementById('rv-age').textContent = State.age;
+    document.getElementById('rv-height').textContent = State.height_ft + '\' ' + State.height_in + '"';
+    document.getElementById('rv-weight').textContent = State.weight_lbs + ' lbs';
+    document.getElementById('rv-gender').textContent = formatGender(State.gender);
+    document.getElementById('rv-skill').textContent = capitalize(State.skill_level);
+    document.getElementById('rv-duration').textContent = State.duration_months + ' month' + (State.duration_months > 1 ? 's' : '');
+    document.getElementById('rv-phase').textContent = phaseLabel(State.duration_months);
+    const injEl = document.getElementById('rv-injuries');
+    if (State.selectedInjuries.size === 0) {
+      injEl.innerHTML = '<span style="color:var(--text-muted);font-size:.82rem">None selected</span>';
+    } else {
+      const tags = [];
+      State.selectedInjuries.forEach(function(id) {
+        const inj = findInjury(id);
+        if (inj) tags.push('<span class="review-tag">' + inj.label + '</span>');
+      });
+      injEl.innerHTML = tags.join('');
+    }
+  },
+
+  generatePlan: function() {
+    this.showScreen('screen-generating');
+    const self = this;
+    this.runGenSteps(function() {
+      const form = {
+        age: State.age,
+        height_ft: State.height_ft,
+        height_in: State.height_in,
+        weight_lbs: State.weight_lbs,
+        gender: State.gender,
+        selected_injuries: Array.from(State.selectedInjuries),
+        skill_level: State.skill_level,
+        duration_months: State.duration_months,
+      };
+      const result = runAgent(form);
+      if (result.error) { alert('Error: ' + result.msg); self.showScreen('screen-form'); return; }
+      State.currentPlan = result;
+      self.renderPlan(result);
+      self.showScreen('screen-plan');
+    });
+  },
+
+  runGenSteps: function(cb) {
+    const bar = document.getElementById('gen-bar');
+    for (let i = 0; i < 6; i++) {
+      const el = document.getElementById('gstep-' + i);
+      if (el) el.classList.remove('active','done');
+    }
+    let idx = 0;
+    function advance() {
+      if (idx > 0) {
+        const prev = document.getElementById('gstep-' + (idx - 1));
+        if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
+      }
+      if (idx >= 6) {
+        if (bar) bar.style.width = '100%';
+        setTimeout(cb, 300);
+        return;
+      }
+      const cur = document.getElementById('gstep-' + idx);
+      if (cur) cur.classList.add('active');
+      if (bar) bar.style.width = ((idx + 1) / 6 * 100) + '%';
+      idx++;
+      setTimeout(advance, 400);
+    }
+    advance();
+  },
+
+  renderPlan: function(plan) {
+    const cfg = SPLIT_CONFIG[plan.skill_level];
+    const badges = document.getElementById('plan-badges');
+    const modCount = plan.flagged ? plan.flagged.length : 0;
+    badges.innerHTML =
+      '<span class="plan-badge accent">Skill: ' + capitalize(plan.skill_level) + ' · ' + (cfg ? cfg.label : '') + '</span>' +
+      '<span class="plan-badge accent">' + plan.duration_months + ' months · ' + plan.phase + ' Phase</span>' +
+      (modCount > 0 ? '<span class="plan-badge warn">🩹 ' + modCount + ' modified</span>' : '');
+    renderDayGrid(plan.schedule, document.getElementById('plan-day-grid'));
+  },
+
+  exportICS: function() {
+    if (!State.currentPlan) return;
+    const ics = buildICS(State.currentPlan, '07:00', State.duration_months);
+    const blob = new Blob([ics], {type:'text/calendar'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'PhoenixFit_Plan.ics';
+    a.click();
+    this.buildConfirmed();
+    this.showScreen('screen-confirmed');
+  },
+
+  buildConfirmed: function() {
+    const plan = State.currentPlan;
+    if (!plan) return;
+    const cfg = SPLIT_CONFIG[plan.skill_level];
+    const details = document.getElementById('confirmed-details');
+    if (details) {
+      details.innerHTML =
+        '<div class="confirmed-detail-row"><span class="confirmed-detail-key">Skill Level</span><span class="confirmed-detail-val">' + capitalize(plan.skill_level) + '</span></div>' +
+        '<div class="confirmed-detail-row"><span class="confirmed-detail-key">Split</span><span class="confirmed-detail-val">' + (cfg ? cfg.label : '') + '</span></div>' +
+        '<div class="confirmed-detail-row"><span class="confirmed-detail-key">Duration</span><span class="confirmed-detail-val">' + plan.duration_months + ' months</span></div>' +
+        '<div class="confirmed-detail-row"><span class="confirmed-detail-key">Phase</span><span class="confirmed-detail-val">' + plan.phase + ' Phase</span></div>' +
+        '<div class="confirmed-detail-row"><span class="confirmed-detail-key">Modified exercises</span><span class="confirmed-detail-val">' + plan.flagged.length + '</span></div>';
+    }
+  },
+
+  goToCheckin: function() { this.showScreen('screen-checkin'); },
+
+  selectMood: function(el) {
+    document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+    el.classList.add('selected');
+    State.mood = parseInt(el.dataset.mood);
+  },
+
+  selectPerf: function(el) {
+    document.querySelectorAll('.perf-btn').forEach(function(b) { b.classList.remove('selected'); });
+    el.classList.add('selected');
+    State.perf = parseInt(el.dataset.perf);
+  },
+
+  submitCheckin: function() {
+    const mood = State.mood || 3;
+    const perf = State.perf || 3;
+    const sessions = parseInt(document.getElementById('checkin-sessions').value) || 0;
+    const notes = document.getElementById('checkin-notes').value;
+    const result = this.analyzeCheckin(mood, perf, sessions, notes);
+    document.getElementById('checkin-result-content').innerHTML = result;
+    this.showScreen('screen-checkin-result');
+  },
+
+  analyzeCheckin: function(mood, perf, sessions, notes) {
+    const insights = [];
+    const plan = State.currentPlan;
+    if (!plan) return '<p>No plan found.</p>';
+
+    if (perf >= 4 && mood >= 4) {
+      insights.push({icon:'📈', text:'<strong>Strong performance!</strong> Consider progressing loads by 2.5–5 lbs next session.'});
+    } else if (perf <= 2 || mood <= 2) {
+      insights.push({icon:'😴', text:'<strong>Recovery needed.</strong> Consider a deload: reduce loads by 20% for 1 week.'});
+    } else {
+      insights.push({icon:'✅', text:'<strong>On track.</strong> Maintain current loads and keep consistent.'});
+    }
+
+    const cfg = SPLIT_CONFIG[plan.skill_level];
+    const targetSessions = cfg ? new Set(cfg.split).size : 3;
+    if (sessions < targetSessions) {
+      insights.push({icon:'📅', text:'<strong>Attendance gap:</strong> You completed ' + sessions + ' of ' + targetSessions + ' sessions. Try scheduling in advance.'});
+    } else {
+      insights.push({icon:'🔥', text:'<strong>Full attendance!</strong> All ' + sessions + ' sessions completed — great commitment.'});
+    }
+
+    if (notes && notes.toLowerCase().includes('sore')) {
+      insights.push({icon:'🩹', text:'<strong>Soreness noted.</strong> Ensure 48hrs between training the same muscle group.'});
+    }
+
+    const levels = ['beginner','intermediate','advanced','professional'];
+    const idx = levels.indexOf(plan.skill_level);
+    if (perf >= 4 && idx < levels.length - 1) {
+      insights.push({icon:'⬆️', text:'<strong>Progression opportunity:</strong> Your performance suggests you may be ready for <strong>' + capitalize(levels[idx + 1]) + '</strong> level.'});
+    }
+
+    const nextMonth = Math.min(12, plan.duration_months + 1);
+    const nextPhase = TF_PHASE[nextMonth] || plan.phase;
+    if (nextPhase !== plan.phase) {
+      insights.push({icon:'🚀', text:'<strong>Phase transition ahead:</strong> You\'re approaching the ' + nextPhase + ' phase — loads will increase.'});
+    }
+
+    return insights.map(function(i) {
+      return '<div class="result-insight"><span class="result-insight-icon">' + i.icon + '</span><span class="result-insight-text">' + i.text + '</span></div>';
+    }).join('');
+  },
+
+  showToast: function(msg, type) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    setTimeout(function() { t.className = 'toast'; }, 2500);
+  }
+};
+
+// ===================== INIT =====================
+
+window.addEventListener('load', function() {
+  App.init();
+});
+</script>
+</body>
+</html>
